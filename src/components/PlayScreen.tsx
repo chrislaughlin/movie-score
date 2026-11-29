@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { makeHint } from '../hint.ts';
 import { matchBest, prepareMovies } from '../match.ts';
 import type { Actor, LockedGuess, Player } from '../types.ts';
 import { useSpeech } from '../useSpeech.ts';
@@ -138,6 +139,8 @@ function TurnPanel({
 }) {
   const movies = useMemo(() => prepareMovies(actor.movies), [actor.movies]);
   const [typed, setTyped] = useState('');
+  const [clue, setClue] = useState<string | null>(null);
+  const [clueSpent, setClueSpent] = useState(false);
   const [review, setReview] = useState<{
     query: string;
     movieTitle: string | null;
@@ -200,6 +203,27 @@ function TurnPanel({
     <section className="turn" data-seat={seat} aria-live="polite">
       <h2>{player.name}</h2>
       <p className="hint">Name any feature film they acted in.</p>
+      <div className="clue-row">
+        <button
+          type="button"
+          className="clue-btn"
+          onClick={() => {
+            if (clue) {
+              setClueSpent(true);
+              return;
+            }
+            setClue(makeHint(actor, player.id).text);
+          }}
+        >
+          Hint
+        </button>
+        {clue ? (
+          <p className="clue" role="status">
+            {clue}
+          </p>
+        ) : null}
+        {clueSpent ? <p className="clue spent">You've used your hint.</p> : null}
+      </div>
       {holding ? (
         <p className="hold is-lock">{holding}</p>
       ) : (

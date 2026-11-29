@@ -21,7 +21,7 @@ npm install
 npm run dev
 ```
 
-Open http://127.0.0.1:5173. Speech recognition needs a Chromium browser and microphone permission. If speech is unavailable, type the title. The matcher accepts close titles (“incepton”, “dark knight”, “dune 2024”).
+Open http://127.0.0.1:5173. Speech recognition needs a Chromium browser and microphone permission. If speech is unavailable, type the title. The matcher accepts close titles (“incepton”, “dark knight”, “dune 2024”). Each turn has one Hint: a short cue toward one of that actor’s films, not the title and not the rating. Ask again and the game tells you the hint is used.
 
 ```bash
 npm test
