@@ -2,6 +2,18 @@
 
 Pass-and-play party game. An actor’s photos come up, everyone names one of their films, and the highest IMDb rating wins the round.
 
+## Screenshots
+
+Setup, a turn with the match confirmation, and the ratings reveal.
+
+![Setup, two players ready to start](docs/screenshots/setup.png)
+
+![Desktop turn, Louise confirming The Mummy](docs/screenshots/turn-desktop.png)
+
+![Phone turn, Louise confirming No Country for Old Men](docs/screenshots/turn-phone.png)
+
+![Ratings reveal, Jordan takes the round](docs/screenshots/reveal.png)
+
 ## Run
 
 ```bash
