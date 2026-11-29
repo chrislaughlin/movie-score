@@ -279,65 +279,121 @@ body[data-phase='reveal'] .end-confirm p { color: #fff8ea; }
 }
 .order span.done { text-decoration: line-through; opacity: 0.7; }
 
-.order-deal { flex: none; }
-.order[data-dealing] {
+.round-intro {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 8px calc(var(--shell-gutter) * -1) 0;
+  width: calc(100% + 2 * var(--shell-gutter));
+  border: 0;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
-  min-height: 2.4rem;
+  gap: 4px;
+  animation: round-intro-in 420ms var(--ease-out) both;
+  cursor: pointer;
 }
-.order span.is-shuffling {
-  border-color: var(--ink);
-  background: #fff8ea;
-  box-shadow: 3px 3px 0 var(--ink);
-  animation: order-shuffle 0.32s var(--ease-in-out) infinite;
+.round-intro-label {
+  font-family: Knewave, system-ui, sans-serif;
+  font-size: clamp(1.4rem, 4vh, 2.2rem);
+  line-height: 1;
+  opacity: 0.85;
+  transform: rotate(-2deg);
 }
-.order span.is-landing {
-  border-color: var(--ink);
-  background: #fff8ea;
-  box-shadow: 3px 3px 0 var(--ink);
-  animation: order-land 220ms var(--ease-out) both;
+.round-intro-num {
+  font-family: Knewave, system-ui, sans-serif;
+  font-size: clamp(5.5rem, 22vh, 10rem);
+  line-height: 0.85;
+  transform: rotate(-1.5deg);
 }
-.order span.is-picked {
-  animation: order-pick 280ms var(--ease-out) both;
+@keyframes round-intro-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.card-pack {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 8px 0 0;
+}
+.card-pack-stage {
+  position: relative;
+  width: min(100%, 320px);
+  height: min(52vh, 360px);
+  display: grid;
+  place-items: center;
+}
+.name-card {
+  position: absolute;
+  inset: auto;
+  width: min(78vw, 260px);
+  min-height: 150px;
+  padding: 22px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 4px solid var(--ink);
+  border-radius: 22px;
+  background: var(--paper);
+  box-shadow: 6px 7px 0 var(--ink);
+  color: var(--ink);
+  text-align: center;
+}
+.name-card.is-picked {
+  background: var(--seat, var(--gold));
+  box-shadow: 8px 9px 0 var(--ink);
+}
+.name-card-label {
+  font-weight: 750;
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.name-card-name {
+  font-family: Knewave, system-ui, sans-serif;
+  font-size: clamp(1.8rem, 6vw, 2.8rem);
+  line-height: 0.95;
+  max-width: 12ch;
+  overflow-wrap: anywhere;
 }
 .deal-status {
-  margin: 6px 0 0;
+  margin: 0;
   text-align: center;
   font-family: Knewave, system-ui, sans-serif;
   font-size: clamp(1.15rem, 3.4vh, 1.7rem);
   line-height: 1.1;
   animation: deal-status-in 200ms var(--ease-out) both;
 }
-.deal-prompt {
-  margin: auto 0;
-  text-align: center;
-  font-family: Knewave, system-ui, sans-serif;
-  font-size: clamp(2rem, 7vh, 3.6rem);
-  line-height: 0.95;
-  transform: rotate(-1.5deg);
-  opacity: 0.85;
-}
-.deal-stage {
-  align-items: center;
-  justify-content: center;
-}
-
-@keyframes order-shuffle {
-  0%, 100% { transform: translateY(0) rotate(-1deg); }
-  35% { transform: translateY(-7px) rotate(-5deg); }
-  70% { transform: translateY(3px) rotate(4deg); }
-}
-@keyframes order-land {
-  from { opacity: 0.55; transform: translateY(-6px) scale(0.96); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-@keyframes order-pick {
-  0% { transform: scale(0.95) rotate(0deg); }
-  55% { transform: scale(1.08) rotate(-3.5deg); }
-  100% { transform: scale(1) rotate(-2deg); }
-}
 @keyframes deal-status-in {
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+.turn-handoff {
+  flex: none;
+  margin: 4px 0 0;
+  padding: 12px 16px;
+  text-align: center;
+  font-family: Knewave, system-ui, sans-serif;
+  font-size: clamp(1.5rem, 5vh, 2.2rem);
+  line-height: 1;
+  border: 4px solid var(--ink);
+  border-radius: 16px;
+  background: var(--seat, var(--gold));
+  box-shadow: 4px 5px 0 var(--ink);
+  animation: handoff-in 280ms var(--ease-out) both;
+}
+@keyframes handoff-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .stage { margin-top: 18px; }
@@ -356,6 +412,17 @@ body[data-phase='reveal'] .end-confirm p { color: #fff8ea; }
 .photos.count-1 { grid-template-columns: minmax(0, 280px); }
 .photos.count-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .photos.count-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.photo-frame {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+.photo-frame img,
+.photo-frame .initials {
+  width: 100%;
+  height: 100%;
+}
 .photos img, .initials {
   width: 100%;
   aspect-ratio: 5 / 4;
@@ -367,12 +434,12 @@ body[data-phase='reveal'] .end-confirm p { color: #fff8ea; }
   background: #2a2118;
   box-shadow: 5px 6px 0 var(--ink);
 }
-.photos.count-3 img:nth-child(1),
-.photos.count-3 .initials:nth-child(1) { transform: rotate(-2.4deg); }
-.photos.count-3 img:nth-child(2),
-.photos.count-3 .initials:nth-child(2) { transform: rotate(1.4deg) translateY(-6px); }
-.photos.count-3 img:nth-child(3),
-.photos.count-3 .initials:nth-child(3) { transform: rotate(2.6deg); }
+.photos.count-3 > :nth-child(1) { transform: rotate(-2.4deg); }
+.photos.count-3 > :nth-child(2) { transform: rotate(1.4deg) translateY(-6px); }
+.photos.count-3 > :nth-child(3) { transform: rotate(2.6deg); }
+.photos.is-entering.count-3 > :nth-child(1),
+.photos.is-entering.count-3 > :nth-child(2),
+.photos.is-entering.count-3 > :nth-child(3) { transform: none; }
 .initials {
   display: grid;
   place-items: center;
@@ -408,6 +475,30 @@ body[data-phase='reveal'] .end-confirm p { color: #fff8ea; }
 .type-row .grow { flex: 1; }
 .type-row .secondary { min-width: 96px; }
 .review { margin-top: 16px; padding-top: 14px; border-top: 3px dashed var(--ink); }
+.review.is-hit {
+  animation: review-hit 280ms var(--ease-out) both;
+}
+.review.is-miss {
+  animation: review-miss 320ms var(--ease-in-out) both;
+}
+.hold.is-lock {
+  animation: lock-pop 300ms var(--ease-out) both;
+}
+@keyframes review-hit {
+  from { opacity: 0.5; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes review-miss {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+@keyframes lock-pop {
+  from { opacity: 0.4; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
 .match-label { margin: 4px 0 0; color: var(--ink-soft); font-weight: 700; }
 .match-title { margin: 4px 0 14px; font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.05; }
 .match-title span {
@@ -478,8 +569,14 @@ body[data-phase='reveal'] .end-confirm p { color: #fff8ea; }
 .final-actions { display: grid; gap: 10px; }
 
 .stage, .turn, .panel, .winner-banner { animation: card-wobble 0.5s cubic-bezier(0.2, 0.85, 0.2, 1) both; }
+.winner-banner.is-pop {
+  animation: winner-pop 0.55s cubic-bezier(0.2, 0.85, 0.2, 1) both;
+}
 .ticket:not(.is-waiting) { animation: rating-pop 0.42s cubic-bezier(0.2, 0.9, 0.2, 1) both; }
 .photos img, .initials { animation: frame-pop 0.45s cubic-bezier(0.2, 0.85, 0.2, 1) both; }
+.photos.is-entering > *,
+.photos.is-entering img,
+.photos.is-entering .initials { animation: none; }
 
 @keyframes card-wobble {
   0% { transform: rotate(-3deg) scale(0.94); }
@@ -500,12 +597,14 @@ body[data-phase='reveal'] .end-confirm p { color: #fff8ea; }
   0% { transform: rotate(-6deg) scale(0.9); }
   100% { transform: rotate(0deg) scale(1); }
 }
-.photos.count-3 img:nth-child(1),
-.photos.count-3 .initials:nth-child(1) { animation-name: frame-left; }
-.photos.count-3 img:nth-child(2),
-.photos.count-3 .initials:nth-child(2) { animation-name: frame-mid; }
-.photos.count-3 img:nth-child(3),
-.photos.count-3 .initials:nth-child(3) { animation-name: frame-right; }
+@keyframes winner-pop {
+  0% { transform: rotate(-3deg) scale(0.94); }
+  55% { transform: rotate(1.4deg) scale(1.05); }
+  100% { transform: rotate(-0.8deg) scale(1); }
+}
+.photos.count-3 > :nth-child(1) { animation-name: frame-left; }
+.photos.count-3 > :nth-child(2) { animation-name: frame-mid; }
+.photos.count-3 > :nth-child(3) { animation-name: frame-right; }
 @keyframes frame-left {
   0% { transform: rotate(-8deg) scale(0.9); }
   100% { transform: rotate(-2.4deg) scale(1); }
@@ -537,21 +636,26 @@ body[data-phase='reveal'] .end-confirm p { color: #fff8ea; }
   .end-confirm p { text-align: left; }
   .stage.compact { align-items: flex-start; }
   .photos img, .initials { aspect-ratio: 1 / 1; }
-  .photos.count-3 img, .photos.count-3 .initials { transform: none; animation: none; }
+  .photos.count-3 > :nth-child(1),
+  .photos.count-3 > :nth-child(2),
+  .photos.count-3 > :nth-child(3) { transform: none; animation: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .stage, .turn, .panel, .winner-banner, .ticket, .photos img, .initials, .speak, .primary {
     animation: none;
   }
-  .order span.is-shuffling,
-  .order span.is-landing,
-  .order span.is-picked,
-  .deal-status {
+  .round-intro,
+  .deal-status,
+  .turn-handoff,
+  .review.is-hit,
+  .review.is-miss,
+  .hold.is-lock,
+  .winner-banner.is-pop {
     animation: none;
   }
-  .order span.is-shuffling {
-    transform: none;
+  .round-intro {
+    opacity: 1;
   }
   .speak:active, .primary:active { transform: none; }
 }
@@ -623,17 +727,12 @@ body[data-phase='reveal'] .end-confirm p { color: #fff8ea; }
 .shell.reveal,
 .shell.final { gap: 4px; }
 .topbar { margin-bottom: 0; flex: none; }
-.scores, .order { flex: none; }
-.scores { padding-bottom: 0; }
+.scores { flex: none; padding-bottom: 0; position: relative; z-index: 2; }
 .chip { padding: 4px 10px; }
-.order {
-  margin: 0;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  scrollbar-width: none;
+.shell.play[data-beat='intro'] .scores,
+.shell.play[data-beat='deal'] .scores {
+  flex: none;
 }
-.order::-webkit-scrollbar { display: none; }
-.order span { flex: 0 0 auto; padding: 3px 8px; }
 
 .stage {
   flex: 1 1 auto;

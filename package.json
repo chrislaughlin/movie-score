@@ -15,6 +15,7 @@
     "@fontsource-variable/lexend": "^5.3.0",
     "@fontsource/knewave": "^5.3.0",
     "fuse.js": "^7.5.0",
+    "motion": "^14.14.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

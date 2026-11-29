@@ -137,7 +137,7 @@ export function RevealScreen({
         })}
       </ol>
       {finished ? (
-        <div className="winner-banner" role="status">
+        <div className="winner-banner is-pop" role="status">
           <h2>{headline}</h2>
           <p>{detail}</p>
           <button type="button" className="primary wide" onClick={onNext}>

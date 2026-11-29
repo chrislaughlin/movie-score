@@ -2,10 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { matchBest, prepareMovies } from '../match.ts';
 import type { Actor, LockedGuess, Player } from '../types.ts';
 import { useSpeech } from '../useSpeech.ts';
+import { CardPackDeal } from './CardPackDeal.tsx';
 import { EndControl } from './EndControl.tsx';
-import { OrderDeal } from './OrderDeal.tsx';
 import { Portraits } from './Portraits.tsx';
+import { RoundIntro } from './RoundIntro.tsx';
 import { ScoreStrip } from './ScoreStrip.tsx';
+import { TurnHandoff } from './TurnHandoff.tsx';
+
+type Beat = 'intro' | 'deal' | 'photos' | 'handoff' | 'ready';
 
 function MicIcon() {
   return (
@@ -18,12 +22,19 @@ function MicIcon() {
   );
 }
 
+function initialBeat(skipCeremony: boolean, turnIndex: number): Beat {
+  if (turnIndex > 0) return 'handoff';
+  if (skipCeremony) return 'ready';
+  return 'intro';
+}
+
 export function PlayScreen({
   actor,
   players,
   order,
   turnIndex,
   round,
+  skipCeremony = false,
   onLock,
   onEnd,
 }: {
@@ -32,16 +43,26 @@ export function PlayScreen({
   order: readonly string[];
   turnIndex: number;
   round: number;
+  skipCeremony?: boolean;
   onLock: (guess: LockedGuess) => void;
   onEnd: () => void;
 }) {
-  const [orderReady, setOrderReady] = useState(turnIndex > 0 || order.length < 2);
+  const [beat, setBeat] = useState<Beat>(() => initialBeat(skipCeremony, turnIndex));
+  const [seenTurn, setSeenTurn] = useState(turnIndex);
+  if (turnIndex !== seenTurn) {
+    setSeenTurn(turnIndex);
+    if (turnIndex > 0) setBeat('handoff');
+  }
   const player = players.find((entry) => entry.id === order[turnIndex]);
   const next = players.find((entry) => entry.id === order[turnIndex + 1]);
+  const ready = beat === 'ready';
+  const showStage = beat === 'photos' || beat === 'handoff' || beat === 'ready';
+  const ceremony = beat === 'intro' || beat === 'deal';
+
   if (!player) return null;
 
   return (
-    <div className="shell play" data-dealing={orderReady ? undefined : ''}>
+    <div className="shell play" data-beat={beat} data-dealing={ceremony ? '' : undefined}>
       <header className="topbar">
         <div>
           <p className="brand">Movie Score</p>
@@ -49,35 +70,53 @@ export function PlayScreen({
         </div>
         <EndControl detail="This round won’t be scored." onEnd={onEnd} />
       </header>
-      <ScoreStrip players={players} currentId={orderReady ? player.id : null} />
-      <OrderDeal
-        key={`${actor.id}-${round}`}
-        players={players}
-        order={order}
-        turnIndex={turnIndex}
-        onReady={() => setOrderReady(true)}
-      />
-      {orderReady ? (
+      <ScoreStrip players={players} currentId={ready ? player.id : null} />
+
+      {beat === 'intro' ? (
+        <RoundIntro round={round} onDone={() => setBeat('deal')} />
+      ) : null}
+
+      {beat === 'deal' ? (
+        <CardPackDeal
+          key={`${actor.id}-${round}-deal`}
+          players={players}
+          order={order}
+          onDone={() => setBeat('photos')}
+        />
+      ) : null}
+
+      {showStage ? (
         <>
           <section className="stage">
             <h1 className="actor-name">{actor.name}</h1>
-            <Portraits name={actor.name} images={actor.images} />
+            <Portraits
+              name={actor.name}
+              images={actor.images}
+              animateIn={beat === 'photos'}
+              onReady={beat === 'photos' ? () => setBeat('ready') : undefined}
+            />
           </section>
-          <TurnPanel
-            key={`${actor.id}-${player.id}-${turnIndex}`}
-            actor={actor}
-            player={player}
-            seat={players.findIndex((entry) => entry.id === player.id)}
-            nextName={next?.name ?? null}
-            isLast={turnIndex >= order.length - 1}
-            onLock={onLock}
-          />
+          {beat === 'handoff' ? (
+            <TurnHandoff
+              key={`${actor.id}-${player.id}-${turnIndex}`}
+              name={player.name}
+              seat={players.findIndex((entry) => entry.id === player.id)}
+              onDone={() => setBeat('ready')}
+            />
+          ) : null}
+          {ready ? (
+            <TurnPanel
+              key={`${actor.id}-${player.id}-${turnIndex}`}
+              actor={actor}
+              player={player}
+              seat={players.findIndex((entry) => entry.id === player.id)}
+              nextName={next?.name ?? null}
+              isLast={turnIndex >= order.length - 1}
+              onLock={onLock}
+            />
+          ) : null}
         </>
-      ) : (
-        <section className="stage deal-stage" aria-hidden="true">
-          <p className="deal-prompt">Who goes first?</p>
-        </section>
-      )}
+      ) : null}
     </div>
   );
 }
@@ -99,7 +138,13 @@ function TurnPanel({
 }) {
   const movies = useMemo(() => prepareMovies(actor.movies), [actor.movies]);
   const [typed, setTyped] = useState('');
-  const [review, setReview] = useState<{ query: string; movieTitle: string | null; year: number | null; movieId: string | null; rating: number | null } | null>(null);
+  const [review, setReview] = useState<{
+    query: string;
+    movieTitle: string | null;
+    year: number | null;
+    movieId: string | null;
+    rating: number | null;
+  } | null>(null);
   const [holding, setHolding] = useState<string | null>(null);
   const live = useRef(true);
 
@@ -149,12 +194,14 @@ function TurnPanel({
     }, 700);
   };
 
+  const reviewTone = review ? (review.movieTitle ? 'hit' : 'miss') : undefined;
+
   return (
     <section className="turn" data-seat={seat} aria-live="polite">
       <h2>{player.name}</h2>
       <p className="hint">Name any feature film they acted in.</p>
       {holding ? (
-        <p className="hold">{holding}</p>
+        <p className="hold is-lock">{holding}</p>
       ) : (
         <>
           {speech.supported ? (
@@ -205,7 +252,11 @@ function TurnPanel({
             </button>
           </form>
           {review ? (
-            <div className="review">
+            <div
+              key={`${reviewTone}-${review.query}-${review.movieId ?? 'miss'}`}
+              className={`review is-${reviewTone}`}
+              data-tone={reviewTone}
+            >
               <p className="heard">Heard “{review.query}”</p>
               {review.movieTitle ? (
                 <>

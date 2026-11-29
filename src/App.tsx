@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useReducer } from 'react';
+import { useEffect, useMemo, useReducer, useState } from 'react';
 import { dataset } from './data/dataset.ts';
 import { initialState } from './game.ts';
 import { reducer } from './reducer.ts';
@@ -32,6 +32,9 @@ export default function App() {
   const actors = useMemo(() => new Map(dataset.actors.map((actor) => [actor.id, actor])), []);
   const actorIds = useMemo(() => [...actors.keys()], [actors]);
   const [state, dispatch] = useReducer(reducer, undefined, () => restore(new Set(actorIds)));
+  const [skipCeremony, setSkipCeremony] = useState(
+    () => state.phase === 'turn' || state.phase === 'reveal' || state.phase === 'done',
+  );
 
   useEffect(() => {
     if (state.phase === 'setup') sessionStorage.removeItem(storageKey);
@@ -55,7 +58,10 @@ export default function App() {
     return (
       <SetupScreen
         actorCount={dataset.actorCount}
-        onStart={(players: Player[]) => dispatch({ type: 'start', players, actorIds })}
+        onStart={(players: Player[]) => {
+          setSkipCeremony(false);
+          dispatch({ type: 'start', players, actorIds });
+        }}
       />
     );
   }
@@ -65,7 +71,10 @@ export default function App() {
       <FinalScreen
         players={state.players}
         rounds={state.completedRounds}
-        onAgain={() => dispatch({ type: 'again', actorIds })}
+        onAgain={() => {
+          setSkipCeremony(false);
+          dispatch({ type: 'again', actorIds });
+        }}
         onMenu={() => dispatch({ type: 'menu' })}
       />
     );
@@ -81,7 +90,10 @@ export default function App() {
         round={state.round}
         alreadyDone={state.revealDone}
         onFinished={() => dispatch({ type: 'reveal-finished' })}
-        onNext={() => dispatch({ type: 'next', actorIds })}
+        onNext={() => {
+          setSkipCeremony(false);
+          dispatch({ type: 'next', actorIds });
+        }}
         onEnd={() => dispatch({ type: 'end' })}
       />
     );
@@ -89,11 +101,13 @@ export default function App() {
 
   return (
     <PlayScreen
+      key={`${actor.id}-${state.round}`}
       actor={actor}
       players={state.players}
       order={state.order}
       turnIndex={state.turnIndex}
       round={state.round}
+      skipCeremony={skipCeremony}
       onLock={(guess) => dispatch({ type: 'lock', guess })}
       onEnd={() => dispatch({ type: 'end' })}
     />
