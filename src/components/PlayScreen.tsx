@@ -3,6 +3,7 @@ import { matchBest, prepareMovies } from '../match.ts';
 import type { Actor, LockedGuess, Player } from '../types.ts';
 import { useSpeech } from '../useSpeech.ts';
 import { EndControl } from './EndControl.tsx';
+import { OrderDeal } from './OrderDeal.tsx';
 import { Portraits } from './Portraits.tsx';
 import { ScoreStrip } from './ScoreStrip.tsx';
 
@@ -34,12 +35,13 @@ export function PlayScreen({
   onLock: (guess: LockedGuess) => void;
   onEnd: () => void;
 }) {
+  const [orderReady, setOrderReady] = useState(turnIndex > 0 || order.length < 2);
   const player = players.find((entry) => entry.id === order[turnIndex]);
   const next = players.find((entry) => entry.id === order[turnIndex + 1]);
   if (!player) return null;
 
   return (
-    <div className="shell play">
+    <div className="shell play" data-dealing={orderReady ? undefined : ''}>
       <header className="topbar">
         <div>
           <p className="brand">Movie Score</p>
@@ -47,32 +49,35 @@ export function PlayScreen({
         </div>
         <EndControl detail="This round won’t be scored." onEnd={onEnd} />
       </header>
-      <ScoreStrip players={players} currentId={player.id} />
-      <p className="order" aria-label="Order this round">
-        {order.map((id, index) => {
-          const name = players.find((entry) => entry.id === id)?.name;
-          const seat = players.findIndex((entry) => entry.id === id);
-          const state = index === turnIndex ? 'now' : index < turnIndex ? 'done' : '';
-          return (
-            <span key={id} className={state} data-seat={seat}>
-              {name}
-            </span>
-          );
-        })}
-      </p>
-      <section className="stage">
-        <h1 className="actor-name">{actor.name}</h1>
-        <Portraits name={actor.name} images={actor.images} />
-      </section>
-      <TurnPanel
-        key={`${actor.id}-${player.id}-${turnIndex}`}
-        actor={actor}
-        player={player}
-        seat={players.findIndex((entry) => entry.id === player.id)}
-        nextName={next?.name ?? null}
-        isLast={turnIndex >= order.length - 1}
-        onLock={onLock}
+      <ScoreStrip players={players} currentId={orderReady ? player.id : null} />
+      <OrderDeal
+        key={`${actor.id}-${round}`}
+        players={players}
+        order={order}
+        turnIndex={turnIndex}
+        onReady={() => setOrderReady(true)}
       />
+      {orderReady ? (
+        <>
+          <section className="stage">
+            <h1 className="actor-name">{actor.name}</h1>
+            <Portraits name={actor.name} images={actor.images} />
+          </section>
+          <TurnPanel
+            key={`${actor.id}-${player.id}-${turnIndex}`}
+            actor={actor}
+            player={player}
+            seat={players.findIndex((entry) => entry.id === player.id)}
+            nextName={next?.name ?? null}
+            isLast={turnIndex >= order.length - 1}
+            onLock={onLock}
+          />
+        </>
+      ) : (
+        <section className="stage deal-stage" aria-hidden="true">
+          <p className="deal-prompt">Who goes first?</p>
+        </section>
+      )}
     </div>
   );
 }

@@ -24,14 +24,14 @@ import { once } from 'node:events';
 const IMDB_DIR = process.env.IMDB_DIR || '/tmp/imdb-data';
 const WORK = path.join(IMDB_DIR, 'work');
 const OUT = path.resolve('src/data/dataset.json');
-const DUMP_DATE = '2026-11-12';
+const DUMP_DATE = '2026-11-29';
 
 const MIN_VOTES = 1000;
 const RECENT_YEAR = 1996;
 const MODERN_YEAR = 2012;
 const RECENT_VOTES = 20000;
 const MAX_MOVIES = 100;
-const TARGET = 120;
+const TARGET = 240;
 const IMAGE_CACHE_VERSION = 1;
 const UA = 'MovieScoreDataset/1.0 (non-commercial party game; local dataset build)';
 
@@ -442,10 +442,10 @@ async function chooseActors(stats, people, movies, creditsPath) {
         if (picked.length === TARGET) break;
       }
       log(`Tier ${tier.name}: ${picked.length} actors (pool ${poolSize})`);
-      if (picked.length >= 100) return { picked, films, tier };
+      if (picked.length >= TARGET) return { picked, films, tier };
     }
   }
-  throw new Error('Could not reach 100 actors. Loosen TIERS and rerun.');
+  throw new Error(`Could not reach ${TARGET} actors. Loosen TIERS and rerun.`);
 }
 
 function sleep(ms) {
