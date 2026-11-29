@@ -518,34 +518,38 @@ function scoreImage(title, info, bonus = 0) {
 }
 
 async function wikidataProfiles(ids) {
-  const values = ids.map((id) => `"${id}"`).join(' ');
-  const query = `
-    SELECT ?imdb ?person ?image WHERE {
-      VALUES ?imdb { ${values} }
-      ?person wdt:P345 ?imdb .
-      OPTIONAL { ?person wdt:P18 ?image . }
-    }`;
-  const data = await fetchJson('https://query.wikidata.org/sparql', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/x-www-form-urlencoded',
-      Accept: 'application/sparql-results+json',
-    },
-    body: new URLSearchParams({ query }),
-  });
   const profiles = new Map();
   for (const id of ids) profiles.set(id, { qid: null, p18: [] });
-  for (const row of data.results.bindings) {
-    const id = row.imdb.value;
-    const profile = profiles.get(id) || { qid: null, p18: [] };
-    const person = row.person?.value || '';
-    const qid = person.match(/Q\d+$/)?.[0] || null;
-    if (qid) profile.qid = qid;
-    if (row.image?.value) {
-      const fileTitle = fileTitleFromP18(row.image.value);
-      if (fileTitle && !profile.p18.includes(fileTitle)) profile.p18.push(fileTitle);
+  for (let index = 0; index < ids.length; index += 80) {
+    const batch = ids.slice(index, index + 80);
+    const values = batch.map((id) => `"${id}"`).join(' ');
+    const query = `
+      SELECT ?imdb ?person ?image WHERE {
+        VALUES ?imdb { ${values} }
+        ?person wdt:P345 ?imdb .
+        OPTIONAL { ?person wdt:P18 ?image . }
+      }`;
+    const data = await fetchJson('https://query.wikidata.org/sparql', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        Accept: 'application/sparql-results+json',
+      },
+      body: new URLSearchParams({ query }),
+    });
+    for (const row of data.results.bindings) {
+      const id = row.imdb.value;
+      const profile = profiles.get(id) || { qid: null, p18: [] };
+      const person = row.person?.value || '';
+      const qid = person.match(/Q\d+$/)?.[0] || null;
+      if (qid) profile.qid = qid;
+      if (row.image?.value) {
+        const fileTitle = fileTitleFromP18(row.image.value);
+        if (fileTitle && !profile.p18.includes(fileTitle)) profile.p18.push(fileTitle);
+      }
+      profiles.set(id, profile);
     }
-    profiles.set(id, profile);
+    await sleep(200);
   }
   return profiles;
 }
@@ -610,7 +614,8 @@ async function attachImages(actors) {
     const p18Titles = [];
     for (const profile of profiles.values()) p18Titles.push(...profile.p18);
     const p18Info = await imageInfoMap(p18Titles);
-    await mapPool(missing, 1, async (actor) => {
+    let done = 0;
+    await mapPool(missing, 2, async (actor) => {
       const profile = profiles.get(actor.id) || { qid: null, p18: [] };
       const ranked = [];
       const push = (candidate) => {
@@ -637,9 +642,12 @@ async function attachImages(actors) {
       ranked.sort((a, b) => b.score - a.score);
       const urls = ranked.slice(0, 3).map((item) => item.url);
       if (urls.length > 0 || depictsOk) cache.images[actor.id] = urls;
-      log(`  ${actor.name}: ${urls.length} photos`);
+      done += 1;
+      log(`  ${actor.name}: ${urls.length} photos (${done}/${missing.length})`);
+      if (done % 10 === 0 || done === missing.length) {
+        await fs.promises.writeFile(cachePath, JSON.stringify(cache));
+      }
     });
-    await fs.promises.writeFile(cachePath, JSON.stringify(cache));
   }
   return actors.map((actor) => ({
     ...actor,
